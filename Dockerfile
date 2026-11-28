@@ -1,4 +1,4 @@
-FROM golang:1.26-alpine AS lphub
+FROM golang:1.27.4-alpine AS lphub
 
 WORKDIR /app
 COPY backend/go.mod backend/go.sum ./

@@ -35,16 +35,16 @@ func ProcessDemo(demoFile io.Reader) (Result, error) {
 	mapName := reader.TryReadStringLength(260)
 	reader.SkipBytes(276)
 	if demoFileStamp != "HL2DEMO" {
-		return Result{}, errors.New("Invalid demo file stamp.")
+		return Result{}, errors.New("invalid demo file stamp")
 	}
 	if demoProtocol != 4 {
-		return Result{}, errors.New("Invalid demo protocol.")
+		return Result{}, errors.New("invalid demo protocol")
 	}
 	if networkProtocol != 2001 {
-		return Result{}, errors.New("Invalid network protocol.")
+		return Result{}, errors.New("invalid network protocol")
 	}
 	if mapDict[mapName] == 0 {
-		return Result{}, errors.New("Invalid map.")
+		return Result{}, errors.New("invalid map")
 	}
 	result.MapID = mapDict[mapName]
 	result.EngineMapName = mapName
@@ -266,19 +266,6 @@ func ProcessDemo(demoFile io.Reader) (Result, error) {
 			reader.SkipBits(32)
 			reader.SkipBytes(uint64(reader.TryReadSInt32()))
 		case 9:
-			type StringTableClass struct {
-				Name string
-				Data string
-			}
-			type StringTableEntry struct {
-				Name      string
-				EntryData any
-			}
-			type StringTable struct {
-				Name         string
-				TableEntries []StringTableEntry
-				Classes      []StringTableClass
-			}
 			size := reader.TryReadSInt32()
 			stringTableReader := bitreader.NewReaderFromBytes(reader.TryReadBytesToSlice(uint64(size)), true)
 			tableCount := stringTableReader.TryReadBits(8)

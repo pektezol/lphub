@@ -776,11 +776,6 @@ func fetchStoredDemo(ctx context.Context, fileName string) (*b2.Reader, int64, b
 	return nil, 0, false, errors.New("demo not found")
 }
 
-// Convert from SteamID64 to Legacy SteamID bits
-func convertSteamID(steamID64 int64) int64 {
-	return (steamID64 >> 1) & 0x7FFFFFF
-}
-
 // Convert from Legacy SteamID bits to SteamID64
 func convertSteamID64(steamID string) int64 {
 	const baseSteam64ID = 76561197960265728 // Origin of this value remains unclear

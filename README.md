@@ -18,6 +18,16 @@ Full list of contributors can be found in the [CONTRIBUTORS](https://github.com/
 
 Full API documentation can be found at https://lp.portal2.sr/api/v1/
 
+## Backend checks
+
+Run the same checks as GitHub Actions from the repository root with Bash and Go 1.27.4 or newer. GitHub Actions reads the Go version from `backend/go.mod`.
+
+```sh
+./scripts/check-backend.sh
+```
+
+The script verifies module integrity, runs tests and `go vet`, and runs Staticcheck, nilness analysis, and `govulncheck`. It builds pinned analyzer versions into a temporary directory. The vulnerability scan queries the Go vulnerability database.
+
 ## License
 
 This project is licensed under the GNU Affero General Public License v3.0 - see the [LICENSE](https://github.com/pektezol/lphub/blob/main/LICENSE) file for details.

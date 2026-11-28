@@ -11,3 +11,4 @@ rankings/tmp
 
 !docker/initdb.sh
 !docker/setup.sh
+!backend/check-backend.sh

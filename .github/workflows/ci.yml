@@ -25,3 +25,13 @@ jobs:
       - run: npm run type-check
       - run: npm run lint
       - run: npm run build
+
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: ./backend/check-backend.sh
