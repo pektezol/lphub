@@ -12,7 +12,7 @@ require (
 	github.com/newrelic/go-agent/v3 v3.40.1
 	github.com/newrelic/go-agent/v3/integrations/nrgin v1.4.1
 	github.com/pektezol/bitreader v1.4.3
-	github.com/pektezol/steam_go v1.1.2
+	github.com/pektezol/steam_go v1.2.0
 	github.com/swaggo/files v1.0.1
 	github.com/swaggo/gin-swagger v1.6.0
 	github.com/swaggo/swag v1.16.3
