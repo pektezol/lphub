@@ -116,40 +116,24 @@ const Leaderboards: React.FC<LeaderboardsProps> = ({ activePage, resource, token
         </div>
         <hr />
         <div id="leaderboard-records">
-          {data.records.map((r, index) => (
-            <span
+          {data.records.map((r) => (
+            <div
               className={classNames(
                 mapsStyles.leaderboardRecord,
                 data.map.is_coop ? mapsStyles.coopLeaderboardRecords : mapsStyles.soloLeaderboardRecords,
               )}
-              key={index}
+              key={r.record_id}
             >
               <span>{r.placement}</span>
               <span> </span>
-              {r.kind === "multiplayer" ? (
-                <div>
-                  <Link to={`/users/${r.host.steam_id}`}>
-                    <span>
-                      <img src={r.host.avatar_link} alt="" /> &nbsp; {r.host.user_name}
-                    </span>
+              <div className={mapsStyles.leaderboardRunners}>
+                {(r.kind === "multiplayer" ? [r.host, r.partner] : [r.user]).map((runner, position) => (
+                  <Link key={position} to={`/users/${runner.steam_id}`} className={mapsStyles.leaderboardRunnerLink}>
+                    <img src={runner.avatar_link} alt="" />
+                    <span>{runner.user_name}</span>
                   </Link>
-                  <Link to={`/users/${r.partner.steam_id}`}>
-                    <span>
-                      <img src={r.partner.avatar_link} alt="" /> &nbsp; {r.partner.user_name}
-                    </span>
-                  </Link>
-                </div>
-              ) : (
-                r.kind === "singleplayer" && (
-                  <div>
-                    <Link to={`/users/${r.user.steam_id}`}>
-                      <span>
-                        <img src={r.user.avatar_link} alt="" /> &nbsp; {r.user.user_name}
-                      </span>
-                    </Link>
-                  </div>
-                )
-              )}
+                ))}
+              </div>
 
               <span>{r.score_count}</span>
               <span> </span>
@@ -206,7 +190,7 @@ const Leaderboards: React.FC<LeaderboardsProps> = ({ activePage, resource, token
                   </span>
                 )
               )}
-            </span>
+            </div>
           ))}
         </div>
       </section>
