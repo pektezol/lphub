@@ -895,7 +895,7 @@ type PersonalBestResponse struct {
 
 // Check personal best
 //
-//	@Description	Check whether a score is a personal best for the specified map.
+//	@Description	Check whether a score is a personal best for the specified map. Scores above a configured autosubmit portal cap return is_personal_best false.
 //	@Tags	maps / leaderboards
 //	@Accept	json
 //	@Produce	json
@@ -916,7 +916,11 @@ func CheckPersonalBest(c *gin.Context) {
 	}
 	var mapID int
 	var isCoop, disabled bool
-	err := database.DB.QueryRowContext(c.Request.Context(), `SELECT m.id, g.is_coop, m.is_disabled FROM maps m JOIN games g ON g.id = m.game_id WHERE m.engine_map_name = $1`, request.EngineMapName).Scan(&mapID, &isCoop, &disabled)
+	var autosubmitMaxPortals stdsql.NullInt16
+	err := database.DB.QueryRowContext(c.Request.Context(), `
+		SELECT m.id, g.is_coop, m.is_disabled, m.autosubmit_max_portals
+		FROM maps m JOIN games g ON g.id = m.game_id
+		WHERE m.engine_map_name = $1`, request.EngineMapName).Scan(&mapID, &isCoop, &disabled, &autosubmitMaxPortals)
 	if err == stdsql.ErrNoRows {
 		c.JSON(http.StatusOK, models.ErrorResponse("Map not found."))
 		return
@@ -927,6 +931,14 @@ func CheckPersonalBest(c *gin.Context) {
 	}
 	if disabled {
 		c.JSON(http.StatusOK, models.ErrorResponse("Map is not available for competitive boards."))
+		return
+	}
+	if autosubmitMaxPortals.Valid && *request.PortalCount > int(autosubmitMaxPortals.Int16) {
+		c.JSON(http.StatusOK, models.Response{
+			Success: true,
+			Message: "Portal count exceeds the autosubmit limit for this map.",
+			Data:    PersonalBestResponse{IsPersonalBest: false},
+		})
 		return
 	}
 	user := c.MustGet("user").(models.User)

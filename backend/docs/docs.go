@@ -1299,7 +1299,7 @@ const docTemplate = `{
         },
         "/record/pb": {
             "post": {
-                "description": "Check whether a score is a personal best for the specified map.",
+                "description": "Check whether a score is a personal best for the specified map. Scores above a configured autosubmit portal cap return is_personal_best false.",
                 "consumes": [
                     "application/json"
                 ],

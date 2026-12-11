@@ -56,6 +56,7 @@ CREATE TABLE maps (
   is_disabled BOOLEAN NOT NULL DEFAULT false,
   image TEXT NOT NULL DEFAULT '',
   difficulty SMALLINT NOT NULL DEFAULT 1,
+  autosubmit_max_portals SMALLINT CHECK (autosubmit_max_portals >= 0),
   engine_map_name TEXT UNIQUE,
   variant_key TEXT,
   sort_order SMALLINT NOT NULL DEFAULT 0,
