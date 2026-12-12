@@ -237,12 +237,13 @@ func CreateRecordWithDemo(c *gin.Context) {
 	// Check if map is sp or mp
 	var isCoop bool
 	var isDisabled bool
+	var gameID int
 	var engineMapName stdsql.NullString
-	sql := `SELECT g.is_coop, m.is_disabled, m.engine_map_name
+	sql := `SELECT g.is_coop, m.is_disabled, m.engine_map_name, m.game_id
 	FROM maps m
 	INNER JOIN games g ON m.game_id = g.id
 	WHERE m.id = $1`
-	err := database.DB.QueryRow(sql, mapID).Scan(&isCoop, &isDisabled, &engineMapName)
+	err := database.DB.QueryRow(sql, mapID).Scan(&isCoop, &isDisabled, &engineMapName, &gameID)
 	if err != nil {
 		c.JSON(http.StatusOK, models.ErrorResponse(err.Error()))
 		return
@@ -311,13 +312,16 @@ func CreateRecordWithDemo(c *gin.Context) {
 			c.JSON(http.StatusOK, models.ErrorResponse("Processing demo went wrong. Please contact a web admin and provide the demo in question."))
 			return
 		}
-		if !isCoop {
+		// Temporarily skip demo ownership verification for Portal 2 single-player,
+		// where the game currently records the host as STEAM_1:0:0.
+		const portal2SingleplayerGameID = 1
+		if !isCoop && gameID != portal2SingleplayerGameID {
 			convertedSteamID := strconv.FormatInt(convertSteamID64(hostSteamID), 10)
 			if convertedSteamID != user.(models.User).SteamID {
 				c.JSON(http.StatusOK, models.ErrorResponse(fmt.Sprintf("Host SteamID from demo and request does not match! Check your submission and try again.\nDemo Host SteamID: %s\nRequest Host SteamID: %s", convertedSteamID, user.(models.User).SteamID)))
 				return
 			}
-		} else {
+		} else if isCoop {
 			if parserResult.IsHost && i != 0 {
 				c.JSON(http.StatusOK, models.ErrorResponse("Given partner demo is a host demo."))
 				return
